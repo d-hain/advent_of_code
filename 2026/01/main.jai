@@ -9,11 +9,16 @@ compare_id :: (a: Id_Count, b: Id_Count) -> bool {
 main :: () {
     input := read_entire_file("./input.txt");
 
-    part1(input);
+    print("Part 1: ");
+    part(input);
+
+    print("Part 2: ");
+    part(input, least_common = true);
 }
 
-// Took 56min 💀
-part1 :: (input: string) {
+// Part 1 took 56 min 💀
+// Part 2 took 2 min
+part :: (input: string, least_common := false) {
     id_counts: [..]Id_Count;
     for * line: split(input, "\n") {
         id, ok := parse_int(line);
@@ -31,11 +36,20 @@ part1 :: (input: string) {
     }
     id_counts_sorted := quick_sort(id_counts, sorter);
 
-    most_common_ids: [3]Id_Count = [
-        id_counts_sorted[0],
-        id_counts_sorted[1],
-        id_counts_sorted[2],
-    ];
+    most_common_ids: [3]Id_Count;
+    if !least_common {
+        most_common_ids = [
+            id_counts_sorted[0],
+            id_counts_sorted[1],
+            id_counts_sorted[2],
+        ];
+    } else {
+        most_common_ids = [
+            id_counts_sorted[id_counts_sorted.count-1],
+            id_counts_sorted[id_counts_sorted.count-2],
+            id_counts_sorted[id_counts_sorted.count-3],
+        ];
+    }
 
     result := 1;
     for most_common_ids  result *= it.id;
