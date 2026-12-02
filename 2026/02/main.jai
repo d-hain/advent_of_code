@@ -5,6 +5,11 @@ main :: () {
     instructions := read_entire_file("./input.txt");
     _, instructions, _ = split_from_left(instructions, "\n");
 
+    part1(path, instructions);
+}
+
+// Took 1h 20min
+part1 :: (path: string, instructions: string) {
     distance := 0;
     prev_idx := 0;
     for char: instructions {
