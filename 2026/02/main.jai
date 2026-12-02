@@ -5,12 +5,12 @@ main :: () {
     instructions := read_entire_file("./input.txt");
     _, instructions, _ = split_from_left(instructions, "\n");
 
-    // part1(path, instructions);
+    part1(path, instructions);
     part2(path, instructions);
 }
 
-// Key: instruction
-Instruction_Table :: Table(string, struct {amount_left: u64; possible_distance: s64; idx: s64;});
+// Key: instruction -> idx
+Instruction_Table :: Table(string, s64);
 
 // Took 1h 28min
 part2 :: (path: string, instructions_input: string) {
@@ -20,52 +20,40 @@ part2 :: (path: string, instructions_input: string) {
         array_add(*instructions, copy_string(cast(string){1, *it}));
     }
 
-    travelled_distance := 0;
     prev_idx := 0;
     while instructions.count > 0 {
         table: Instruction_Table;
 
-        // Calculate possible distance per possible instruction
+        // Get the index for each remaining instruction
         for instruction: instructions {
             entry, _ := find_or_add(*table, copy_string(instruction));
             idx := find_index_from_left(path, instruction, start_index = prev_idx + 1);
-            entry.idx = idx;
-            distance := ifx idx % 6 == 0 then 6 else idx % 6;
-            // dbg(instruction, distance, newline=true);
-
-            entry.amount_left += 1;
-            if distance > entry.possible_distance then entry.possible_distance = distance;
+            entry.* = idx;
         }
-        // dbg_table(table);
 
-        highest_instruction, highest_distance, chosen_idx := find_highest_possible_distance(table);
-        // dbg(prev_idx, "chosen:", highest_instruction, highest_distance, newline=true);
-        // dbg(newline=true);
+        highest_instruction, highest_idx := find_highest_idx(table);
         found, remove_idx := array_find(instructions, highest_instruction);
         if !found then log("AAAAAAAAAAAAAA!!!");
         array_unordered_remove_by_index(*instructions, remove_idx);
 
-        prev_idx = chosen_idx;
-        travelled_distance = chosen_idx;
+        prev_idx = highest_idx;
     }
 
-    print("Travelled Distance: %\n", travelled_distance);
+    print("Travelled Distance: %\n", prev_idx);
 }
 
-find_highest_possible_distance :: (table: Instruction_Table) -> instruction: string, highest_possible_distance: s64, chosen_idx: s64 {
+find_highest_idx :: (table: Instruction_Table) -> instruction: string, highest_idx: s64 {
     best_instruction: string;
-    best_possible_distance := 0;
-    chosen_idx := 0;
+    highest_idx := 0;
 
-    for entry, instruction: table {
-        if entry.possible_distance > best_possible_distance {
-            best_possible_distance = entry.possible_distance;
+    for idx, instruction: table {
+        if idx > highest_idx {
             best_instruction = instruction;
-            chosen_idx = entry.idx;
+            highest_idx = idx;
         }
     }
 
-    return best_instruction, best_possible_distance, chosen_idx;
+    return best_instruction, highest_idx;
 }
 
 // Took 1h 20min
@@ -95,8 +83,8 @@ generate_path_txt :: () {
 }
 
 dbg_table :: (table: Instruction_Table) {
-    for entry, instruction: table {
-        print("%: {amount_left: %, possible_distance: %, idx: %}\n", instruction, entry.amount_left, entry.possible_distance, entry.idx);
+    for idx, instruction: table {
+        print("%: idx: %\n", instruction, idx);
     }
 }
 
