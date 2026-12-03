@@ -18,11 +18,45 @@ main :: () {
     }
 
     part1(grid, width, height);
+    part2(grid, width, height);
+}
+
+// Took 52min
+part2 :: (grid: [..][..]string, width: int, height: int) {
+    square_count := 0;
+
+    for y: 0..height-1 {
+        for x: 0..width-1 {
+            if grid[y][x] == "." continue;
+
+            max_down := height - 1 - y;
+            max_right := width - 1 - x;
+
+            for offset: 1..max_down {
+                from := ifx offset > max_right then offset - max_right else 0;
+                to := ifx offset - 1 < x then offset - 1 else x;
+
+                for offset_down: from..to {
+                    offset_right := offset - offset_down;
+                    assert(offset_right + offset_down == offset);
+
+                    if grid[y+offset_down][x+offset_right] == "#"
+                    && grid[y+offset_right][x-offset_down] == "#"
+                    && grid[y+offset_right+offset_down][x-offset_down+offset_right] == "#" {
+                        square_count += 1;
+                    }
+                }
+            }
+        }
+    }
+
+    print("Squares: %\n", square_count);
 }
 
 // Took 31min
 part1 :: (grid: [..][..]string, width: int, height: int) {
     square_count := 0;
+
     for y: 0..height-1 {
         for x: 0..width-1 {
             if grid[y][x] == "." continue;
