@@ -1,10 +1,31 @@
 main :: () {
     input := read_entire_file("./example.txt");
+    _, input, _ = split_from_right(input, "\n");
 
-    for line: split(input, "\n") {
+    for barcode: split(input, "\n") {
+        dbg(barcode, check_barcode(barcode, ["r", "g", "b"]));
+
+        // Took 37min of nothingness in my brain
+        // I cannot figure out a solution
     }
 
     // print("Result: %\n", square_count);
+}
+
+check_barcode :: (barcode: string, instructions: []u8) -> bool {
+    idx := 0;
+    for barcode {
+        defer {
+            if idx == instructions.count - 1 then idx = 0;
+            else idx += 1;
+        }
+
+        if it == "?" continue;
+        if it == instructions[idx] continue;
+
+        return false;
+    }
+    return true;
 }
 
 // Debug print like the Rust dbg! macro
